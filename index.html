@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI &amp; NCDs Risk Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Kanit', sans-serif;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    }
+    .card-glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .input-style {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.3s ease;
+    }
+    .input-style:focus {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.4);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .result-card {
+      animation: slideUp 0.5s ease-out;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.8);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1.3);
+        opacity: 0;
+      }
+    }
+    .bmi-circle {
+      position: relative;
+    }
+    .bmi-circle::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      animation: pulse-ring 2s infinite;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg text-white overflow-auto">
+  <div class="min-h-full w-full px-4 py-8 md:py-12">
+   <div class="max-w-2xl mx-auto"><!-- Header -->
+    <div class="text-center mb-8">
+     <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 mb-4 shadow-lg shadow-sky-500/30">
+      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+      </svg>
+     </div>
+     <h1 id="page-title" class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-white to-sky-200 bg-clip-text text-transparent mb-2">คำนวณ BMI</h1>
+     <p id="subtitle" class="text-sky-200/70">วิเคราะห์ความเสี่ยงโรคไม่ติดต่อเรื้อรัง (NCDs)</p>
+    </div><!-- Input Form -->
+    <div id="input-form" class="card-glass rounded-3xl p-6 md:p-8 mb-6">
+     <form id="bmi-form" class="space-y-6"><!-- Weight -->
+      <div><label for="weight" class="block text-sm font-medium text-sky-100 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+         </svg> น้ำหนัก (กิโลกรัม) </span> </label> <input type="number" id="weight" name="weight" step="0.1" min="20" max="300" required class="input-style w-full px-4 py-3 rounded-xl text-white placeholder-white/40 focus:outline-none text-lg" placeholder="เช่น 65">
+      </div><!-- Height -->
+      <div><label for="height" class="block text-sm font-medium text-sky-100 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+         </svg> ส่วนสูง (เซนติเมตร) </span> </label> <input type="number" id="height" name="height" step="0.1" min="100" max="250" required class="input-style w-full px-4 py-3 rounded-xl text-white placeholder-white/40 focus:outline-none text-lg" placeholder="เช่น 170">
+      </div><!-- Waist -->
+      <div><label for="waist" class="block text-sm font-medium text-sky-100 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+         </svg> รอบเอว (เซนติเมตร) </span> </label> <input type="number" id="waist" name="waist" step="0.1" min="40" max="200" required class="input-style w-full px-4 py-3 rounded-xl text-white placeholder-white/40 focus:outline-none text-lg" placeholder="เช่น 80">
+      </div><!-- Gender -->
+      <div><label class="block text-sm font-medium text-sky-100 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+         </svg> เพศ </span> </label>
+       <div class="grid grid-cols-2 gap-4"><label class="relative"> <input type="radio" name="gender" value="male" required class="peer sr-only">
+         <div class="input-style px-4 py-3 rounded-xl text-center cursor-pointer peer-checked:bg-sky-500/30 peer-checked:border-sky-400 transition-all"><span class="text-2xl">👨</span>
+          <p class="text-sm mt-1">ชาย</p>
+         </div></label> <label class="relative"> <input type="radio" name="gender" value="female" required class="peer sr-only">
+         <div class="input-style px-4 py-3 rounded-xl text-center cursor-pointer peer-checked:bg-pink-500/30 peer-checked:border-pink-400 transition-all"><span class="text-2xl">👩</span>
+          <p class="text-sm mt-1">หญิง</p>
+         </div></label>
+       </div>
+      </div><!-- Submit Button --> <button type="submit" id="calculate-btn" class="btn-primary w-full py-4 rounded-xl font-semibold text-lg shadow-lg"> คำนวณ BMI </button>
+     </form>
+    </div><!-- Results Section (Hidden by default) -->
+    <div id="results" class="hidden"><!-- BMI Result Card -->
+     <div class="result-card card-glass rounded-3xl p-6 md:p-8 mb-6">
+      <div class="text-center mb-6">
+       <p class="text-sky-200/70 text-sm mb-2">ค่าดัชนีมวลกาย (BMI)</p>
+       <div id="bmi-circle" class="bmi-circle inline-flex items-center justify-center w-32 h-32 rounded-full text-4xl font-bold"><span id="bmi-value">0</span>
+       </div>
+       <p id="bmi-category" class="text-xl font-semibold mt-4">-</p>
+      </div><!-- BMI Scale -->
+      <div class="mb-6">
+       <div class="h-3 rounded-full bg-gradient-to-r from-sky-400 via-green-400 via-yellow-400 via-orange-400 to-red-500 relative">
+        <div id="bmi-indicator" class="absolute w-4 h-4 bg-white rounded-full -top-0.5 shadow-lg transition-all duration-500" style="left: 0%"></div>
+       </div>
+       <div class="flex justify-between text-xs text-white/50 mt-2"><span>ผอม</span> <span>ปกติ</span> <span>ท้วม</span> <span>อ้วน</span> <span>อ้วนมาก</span>
+       </div>
+      </div><!-- Waist Risk -->
+      <div id="waist-result" class="p-4 rounded-xl mb-4">
+       <div class="flex items-center gap-3"><span class="text-2xl" id="waist-icon">📏</span>
+        <div>
+         <p class="text-sm text-white/70">รอบเอว</p>
+         <p id="waist-status" class="font-semibold">-</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- NCDs Risk Analysis -->
+     <div class="result-card card-glass rounded-3xl p-6 md:p-8 mb-6">
+      <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><span class="text-2xl">⚠️</span> การวิเคราะห์ความเสี่ยงโรค NCDs</h3>
+      <div id="risk-level" class="p-4 rounded-xl mb-6">
+       <p class="text-sm text-white/70 mb-1">ระดับความเสี่ยงโดยรวม</p>
+       <p id="overall-risk" class="text-2xl font-bold">-</p>
+      </div>
+      <div id="disease-risks" class="space-y-3"><!-- Disease risk items will be inserted here -->
+      </div>
+     </div><!-- Recommendations -->
+     <div class="result-card card-glass rounded-3xl p-6 md:p-8 mb-6">
+      <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><span class="text-2xl">💡</span> คำแนะนำ</h3>
+      <ul id="recommendations" class="space-y-3"><!-- Recommendations will be inserted here -->
+      </ul>
+     </div><!-- Reset Button --> <button id="reset-btn" class="btn-secondary w-full py-4 rounded-xl font-semibold text-lg"> คำนวณใหม่ </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      page_title: 'คำนวณ BMI',
+      subtitle: 'วิเคราะห์ความเสี่ยงโรคไม่ติดต่อเรื้อรัง (NCDs)',
+      calculate_button_text: 'คำนวณ BMI',
+      background_color: '#0f172a',
+      surface_color: 'rgba(255, 255, 255, 0.05)',
+      text_color: '#ffffff',
+      primary_action_color: '#0ea5e9',
+      secondary_action_color: '#38bdf8'
+    };
+
+    let config = { ...defaultConfig };
+
+    // BMI Categories based on Asian standards
+    const bmiCategories = [
+      { max: 18.5, label: 'น้ำหนักน้อย (ผอม)', color: '#38bdf8', risk: 'ต่ำ-ปานกลาง' },
+      { max: 23, label: 'น้ำหนักปกติ', color: '#22c55e', risk: 'ต่ำ' },
+      { max: 25, label: 'น้ำหนักเกิน (ท้วม)', color: '#eab308', risk: 'ปานกลาง' },
+      { max: 30, label: 'อ้วนระดับ 1', color: '#f97316', risk: 'สูง' },
+      { max: Infinity, label: 'อ้วนระดับ 2', color: '#ef4444', risk: 'สูงมาก' }
+    ];
+
+    // NCDs diseases
+    const ncdsDiseases = [
+      { name: 'โรคเบาหวานชนิดที่ 2', icon: '🩸', bmiThreshold: 23, waistFactor: true },
+      { name: 'โรคความดันโลหิตสูง', icon: '❤️', bmiThreshold: 23, waistFactor: true },
+      { name: 'โรคหัวใจและหลอดเลือด', icon: '💔', bmiThreshold: 25, waistFactor: true },
+      { name: 'โรคไขมันในเลือดสูง', icon: '🔬', bmiThreshold: 23, waistFactor: true },
+      { name: 'โรคหลอดเลือดสมอง', icon: '🧠', bmiThreshold: 25, waistFactor: true },
+      { name: 'โรคข้อเสื่อม', icon: '🦴', bmiThreshold: 25, waistFactor: false },
+      { name: 'ภาวะหยุดหายใจขณะหลับ', icon: '😴', bmiThreshold: 30, waistFactor: true }
+    ];
+
+    function calculateBMI(weight, height) {
+      const heightInMeters = height / 100;
+      return weight / (heightInMeters * heightInMeters);
+    }
+
+    function getBMICategory(bmi) {
+      return bmiCategories.find(cat => bmi < cat.max);
+    }
+
+    function checkWaistRisk(waist, gender) {
+      const threshold = gender === 'male' ? 90 : 80;
+      return {
+        isRisk: waist >= threshold,
+        threshold: threshold,
+        excess: waist >= threshold ? waist - threshold : 0
+      };
+    }
+
+    function calculateDiseaseRisk(bmi, waistRisk, disease) {
+      let riskLevel = 0;
+      
+      if (bmi >= disease.bmiThreshold) {
+        riskLevel += (bmi - disease.bmiThreshold) * 10;
+      }
+      
+      if (disease.waistFactor && waistRisk.isRisk) {
+        riskLevel += 25 + waistRisk.excess;
+      }
+
+      if (riskLevel < 15) return { level: 'ต่ำ', color: '#22c55e', percent: Math.min(riskLevel + 10, 30) };
+      if (riskLevel < 35) return { level: 'ปานกลาง', color: '#eab308', percent: Math.min(riskLevel + 20, 60) };
+      if (riskLevel < 55) return { level: 'สูง', color: '#f97316', percent: Math.min(riskLevel + 10, 80) };
+      return { level: 'สูงมาก', color: '#ef4444', percent: Math.min(riskLevel, 95) };
+    }
+
+    function getRecommendations(bmi, waistRisk, category) {
+      const recommendations = [];
+      
+      if (bmi < 18.5) {
+        recommendations.push({ icon: '🍽️', text: 'เพิ่มปริมาณอาหารและสารอาหารให้เพียงพอ' });
+        recommendations.push({ icon: '💪', text: 'ออกกำลังกายเพื่อเสริมสร้างกล้ามเนื้อ' });
+        recommendations.push({ icon: '🥛', text: 'รับประทานโปรตีนและแคลเซียมเพิ่มขึ้น' });
+      } else if (bmi < 23) {
+        recommendations.push({ icon: '✅', text: 'รักษาน้ำหนักในระดับปัจจุบัน' });
+        recommendations.push({ icon: '🏃', text: 'ออกกำลังกายสม่ำเสมอ อย่างน้อย 150 นาที/สัปดาห์' });
+        recommendations.push({ icon: '🥗', text: 'รับประทานอาหารที่มีประโยชน์และหลากหลาย' });
+      } else {
+        recommendations.push({ icon: '⚖️', text: 'ลดน้ำหนัก 5-10% ของน้ำหนักปัจจุบัน' });
+        recommendations.push({ icon: '🥬', text: 'เพิ่มผักและผลไม้ ลดอาหารไขมันสูงและน้ำตาล' });
+        recommendations.push({ icon: '🚶', text: 'เพิ่มกิจกรรมทางกาย อย่างน้อย 300 นาที/สัปดาห์' });
+        recommendations.push({ icon: '🍚', text: 'ควบคุมปริมาณอาหาร ลดแป้งและของหวาน' });
+      }
+
+      if (waistRisk.isRisk) {
+        recommendations.push({ icon: '📏', text: `ลดรอบเอวให้ต่ำกว่า ${waistRisk.threshold} ซม.` });
+        recommendations.push({ icon: '🧘', text: 'เน้นการออกกำลังกายที่ช่วยลดไขมันหน้าท้อง' });
+      }
+
+      recommendations.push({ icon: '🏥', text: 'ตรวจสุขภาพประจำปีสม่ำเสมอ' });
+      
+      return recommendations;
+    }
+
+    function displayResults(weight, height, waist, gender) {
+      const bmi = calculateBMI(weight, height);
+      const category = getBMICategory(bmi);
+      const waistRisk = checkWaistRisk(waist, gender);
+
+      // Update BMI display
+      document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+      document.getElementById('bmi-category').textContent = category.label;
+      document.getElementById('bmi-category').style.color = category.color;
+      
+      const bmiCircle = document.getElementById('bmi-circle');
+      bmiCircle.style.backgroundColor = category.color + '30';
+      bmiCircle.style.color = category.color;
+
+      // Update BMI indicator position
+      const indicatorPosition = Math.min(Math.max((bmi - 15) / 25 * 100, 2), 98);
+      document.getElementById('bmi-indicator').style.left = `${indicatorPosition}%`;
+
+      // Update waist result
+      const waistResult = document.getElementById('waist-result');
+      const waistStatus = document.getElementById('waist-status');
+      const waistIcon = document.getElementById('waist-icon');
+      
+      if (waistRisk.isRisk) {
+        waistResult.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+        waistStatus.textContent = `${waist} ซม. - เกินเกณฑ์ (สูงกว่าเกณฑ์ ${waistRisk.excess} ซม.)`;
+        waistStatus.style.color = '#ef4444';
+        waistIcon.textContent = '⚠️';
+      } else {
+        waistResult.style.backgroundColor = 'rgba(34, 197, 94, 0.2)';
+        waistStatus.textContent = `${waist} ซม. - อยู่ในเกณฑ์ปกติ`;
+        waistStatus.style.color = '#22c55e';
+        waistIcon.textContent = '✅';
+      }
+
+      // Calculate overall risk
+      let highRiskCount = 0;
+      const diseaseRisksHTML = ncdsDiseases.map(disease => {
+        const risk = calculateDiseaseRisk(bmi, waistRisk, disease);
+        if (risk.level === 'สูง' || risk.level === 'สูงมาก') highRiskCount++;
+        
+        return `
+          <div class="flex items-center gap-3 p-3 rounded-xl" style="background: ${risk.color}20">
+            <span class="text-2xl">${disease.icon}</span>
+            <div class="flex-1">
+              <p class="font-medium">${disease.name}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-1000" style="width: ${risk.percent}%; background: ${risk.color}"></div>
+                </div>
+                <span class="text-sm font-semibold" style="color: ${risk.color}">${risk.level}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('disease-risks').innerHTML = diseaseRisksHTML;
+
+      // Overall risk level
+      const riskLevel = document.getElementById('risk-level');
+      const overallRisk = document.getElementById('overall-risk');
+      
+      let overallRiskText, overallRiskColor;
+      if (highRiskCount === 0 && bmi < 23 && !waistRisk.isRisk) {
+        overallRiskText = '🟢 ความเสี่ยงต่ำ';
+        overallRiskColor = '#22c55e';
+      } else if (highRiskCount <= 2 && bmi < 25) {
+        overallRiskText = '🟡 ความเสี่ยงปานกลาง';
+        overallRiskColor = '#eab308';
+      } else if (highRiskCount <= 4) {
+        overallRiskText = '🟠 ความเสี่ยงสูง';
+        overallRiskColor = '#f97316';
+      } else {
+        overallRiskText = '🔴 ความเสี่ยงสูงมาก';
+        overallRiskColor = '#ef4444';
+      }
+
+      overallRisk.textContent = overallRiskText;
+      overallRisk.style.color = overallRiskColor;
+      riskLevel.style.backgroundColor = overallRiskColor + '20';
+
+      // Recommendations
+      const recommendations = getRecommendations(bmi, waistRisk, category);
+      const recommendationsHTML = recommendations.map(rec => `
+        <li class="flex items-start gap-3 p-3 rounded-xl bg-white/5">
+          <span class="text-xl">${rec.icon}</span>
+          <span class="text-white/90">${rec.text}</span>
+        </li>
+      `).join('');
+      document.getElementById('recommendations').innerHTML = recommendationsHTML;
+
+      // Show results
+      document.getElementById('input-form').classList.add('hidden');
+      document.getElementById('results').classList.remove('hidden');
+    }
+
+    function onConfigChange(newConfig) {
+      document.getElementById('page-title').textContent = newConfig.page_title || defaultConfig.page_title;
+      document.getElementById('subtitle').textContent = newConfig.subtitle || defaultConfig.subtitle;
+      document.getElementById('calculate-btn').textContent = newConfig.calculate_button_text || defaultConfig.calculate_button_text;
+    }
+
+    // Form submission
+    document.getElementById('bmi-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+      const waist = parseFloat(document.getElementById('waist').value);
+      const gender = document.querySelector('input[name="gender"]:checked').value;
+
+      displayResults(weight, height, waist, gender);
+    });
+
+    // Reset button
+    document.getElementById('reset-btn').addEventListener('click', function() {
+      document.getElementById('results').classList.add('hidden');
+      document.getElementById('input-form').classList.remove('hidden');
+      document.getElementById('bmi-form').reset();
+    });
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          onConfigChange(config);
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                cfg.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['page_title', cfg.page_title || defaultConfig.page_title],
+          ['subtitle', cfg.subtitle || defaultConfig.subtitle],
+          ['calculate_button_text', cfg.calculate_button_text || defaultConfig.calculate_button_text]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c8a6d7e46947335',t:'MTc3MDIxMDgzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
